@@ -2,77 +2,119 @@
 
 ---
 
-## Plugins not installed / out of date
+## Plugins not installed
 
 ```vim
-:PlugInstall    " install missing plugins
-:PlugUpdate     " update all plugins
-:PlugStatus     " show install status
-:PlugClean      " remove unused plugin directories
+:PlugInstall
+:PlugUpdate
+:PlugStatus
 ```
 
 ---
 
 ## CoC not working
 
-**Check Node.js version:**
-
 ```bash
-node --version    # must be >= 14.14
+node --version   # must be >= 14.14
 ```
 
-**Check CoC status inside Vim:**
+Check CoC log inside Vim:
 
 ```vim
-:CocInfo          " show CoC version and diagnostics
-:CocStart         " manually start CoC if it failed to load
+:CocInfo
+:CocOpenLog
 ```
 
-**Common causes:**
-- Node.js older than 14.14 → CoC silently falls back to vim-lsp
-- Missing language server: run `:CocInstall coc-<language>`
-- Incompatible Vim version (needs patch 8.0.1453+): run `:ver` and check
+---
+
+## Markdown LSP not starting
+
+`coc-marksman` does not exist on npm. Markdown LSP requires the `marksman` binary:
+
+```bash
+marksman --version    # check if installed
+
+# Install:
+brew install marksman                 # macOS
+sudo pacman -S marksman               # Arch
+./install.sh                          # all platforms (automatic)
+```
+
+Also verify `~/.vim/coc-settings.json` exists and is symlinked:
+
+```bash
+ls -la ~/.vim/coc-settings.json
+```
+
+If missing, run `install.sh` again or manually:
+
+```bash
+ln -sf ~/.vim/coc-settings.json ~/.vim/coc-settings.json
+```
 
 ---
 
 ## vim-lsp server not starting
 
 ```vim
-:LspInstallServer          " install server for current filetype
-:LspStatus                 " show running server status and errors
+:LspInstallServer    " install server for current filetype
+:LspStatus           " check server connection
 ```
-
-**Check that the binary is accessible:**
-
-```bash
-which pylsp gopls rust-analyzer typescript-language-server
-```
-
-Servers are installed to `~/.local/share/vim-lsp-settings/servers/` by default.
 
 ---
 
-## Colors look wrong / no colors
+## pip3 not found (Ubuntu)
 
-**Terminal does not support 256 colors:**
+`install.sh` bootstraps pip3 automatically if python3 is present. If it failed:
 
 ```bash
-# Add to ~/.bashrc or ~/.zshrc
-export TERM=xterm-256color
+sudo apt install python3-pip
+# or:
+python3 -m ensurepip --upgrade
 ```
 
-**No true color:**
+---
+
+## staticcheck not found
 
 ```bash
-# For terminals that support it (iTerm2, kitty, alacritty, etc.)
+go install honnef.co/go/tools/cmd/staticcheck@latest
+# Ensure GOPATH/bin is in PATH:
+export PATH="$PATH:$(go env GOPATH)/bin"
+```
+
+---
+
+## golint errors
+
+`golint` was archived in 2023. chopsticks uses `staticcheck` instead. Remove
+any manual `golint` references from your `ale_linters` overrides.
+
+---
+
+## Vim hangs on startup (Arch / vim-go)
+
+This was fixed in v1.0.0. Ensure you are on the latest version:
+
+```bash
+cd ~/.vim && git pull && vim +PlugUpdate +qall </dev/null
+```
+
+The fix: `g:go_gopls_enabled = 0` prevents vim-go from launching its own gopls
+(which conflicted with coc-go). `:GoUpdateBinaries` post-install hook removed.
+
+---
+
+## Colors look wrong
+
+```bash
+export TERM=xterm-256color    # add to ~/.bashrc or ~/.zshrc
+```
+
+For true color:
+
+```bash
 export COLORTERM=truecolor
-```
-
-**Verify the active color mode in Vim:**
-
-```vim
-:set termguicolors?   " should be 'termguicolors' when true color is on
-:echo g:is_tty         " 0 = non-TTY (full color), 1 = TTY (limited color)
 ```
 
 ---
@@ -80,165 +122,54 @@ export COLORTERM=truecolor
 ## ALE not finding linters
 
 ```bash
-# Confirm tools are on $PATH
-which flake8 pylint black isort    # Python
-which eslint prettier typescript   # JavaScript/TypeScript
-which gopls golint                 # Go
-which shellcheck                   # Shell
-which hadolint                     # Dockerfile
+which flake8 black prettier eslint staticcheck   # confirm on PATH
 ```
 
-If a tool is installed but not on `$PATH` inside Vim, set the path explicitly:
+If using a virtualenv, activate it before launching Vim, or set:
 
 ```vim
-" In ~/.vimrc or project .vimrc
-let g:ale_python_black_executable = '/path/to/black'
-```
-
-ALE linting behavior (configured):
-- Lints on file open: **disabled** (`ale_lint_on_enter = 0`)
-- Lints on text change: **disabled** (`ale_lint_on_text_changed = 'never'`)
-- Lints on insert leave: **disabled** (`ale_lint_on_insert_leave = 0`)
-- Lints on save: **enabled** (default ALE behavior)
-
----
-
-## FZF not working
-
-```bash
-# Install fzf
-# Ubuntu/Debian
-sudo apt install fzf
-# macOS
-brew install fzf
-```
-
-Verify:
-
-```bash
-which fzf && fzf --version
-```
-
-If FZF is installed but `Ctrl+p` does nothing, check `:scriptnames` for fzf loading.
-
----
-
-## ripgrep (,rg) not working
-
-```bash
-# Ubuntu/Debian
-sudo apt install ripgrep
-# macOS
-brew install ripgrep
-
-which rg && rg --version
+let g:ale_python_flake8_executable = '/path/to/venv/bin/flake8'
 ```
 
 ---
 
-## NERDTree auto-opens in TTY mode
+## Autocmds doubling after :source $MYVIMRC
 
-This is intentional — NERDTree auto-open is disabled in TTY mode for performance:
+All autocmds in chopsticks are wrapped in named augroups with `autocmd!`. If you
+have custom autocmds outside augroups in a project `.vimrc`, wrap them:
 
 ```vim
-if !g:is_tty
-    " auto-open NERDTree on directory launch
-    ...
-endif
+augroup MyProjectConfig
+    autocmd!
+    autocmd FileType python setlocal textwidth=100
+augroup END
 ```
-
-Toggle manually: `Ctrl+n`
 
 ---
 
-## Undo not persisting across sessions
+## FZF not finding files in git repo
 
-The persistent undo directory `~/.vim/.undo/` is created automatically. Check that it exists and is writable:
-
-```bash
-ls -la ~/.vim/.undo/
-```
-
-If the directory is missing:
+`Ctrl+p` uses `:GFiles` inside git repos (respects `.gitignore`). If files are
+missing, check:
 
 ```bash
-mkdir -p ~/.vim/.undo
+git ls-files    # see what git tracks
 ```
+
+Use `:Files` (`,` then type `Files`) to search all files including untracked.
 
 ---
 
 ## Which-key popup not appearing
 
-Press `,` and **wait 500ms** without pressing another key. The timeout is controlled by:
+Ensure `vim-which-key` is installed:
 
 ```vim
-set timeoutlen=500
+:PlugStatus    " check if vim-which-key is listed
+:PlugInstall   " install if missing
 ```
 
-If which-key is not installed, confirm it appears in `:PlugStatus`. If it shows as not installed, run `:PlugInstall`.
-
----
-
-## Session not loading automatically
-
-`vim-prosession` loads a session when Vim is launched in a directory that has a tracked session. Sessions are saved on quit (`startify_session_persistence = 1`).
-
-- Start tracking: `:Obsess`
-- Stop tracking: `:Obsess!`
-- Check session file: `ls Session.vim` in your project directory
-
----
-
-## indentLine hides quotes in JSON / Markdown
-
-This is a known issue with `indentLine`'s `conceal` feature. The config already sets:
-
-```vim
-let g:indentLine_setConceal = 2
-let g:indentLine_concealcursor = ''
-```
-
-And excludes `markdown` from `indentLine_fileTypeExclude`. If you still have issues, disable indentLine for a specific filetype:
-
-```vim
-autocmd FileType json IndentLinesDisable
-```
-
----
-
-## Large file causes Vim to freeze
-
-For files over 10 MB, syntax and undo are disabled automatically. If you hit this on a smaller file, you can raise the threshold:
-
-```vim
-let g:LargeFile = 1024 * 1024 * 50   " 50MB threshold
-```
-
-Or disable syntax manually for the current buffer:
-
-```vim
-:set syntax=OFF
-```
-
----
-
-## Debug: What syntax group is under cursor?
-
-```vim
-,sh    " shows syntax highlight group stack for word under cursor
-```
-
----
-
-## Getting More Help
-
-- `:help <topic>` — Vim built-in help
-- `:PlugStatus` — plugin installation status
-- `:CocInfo` — CoC diagnostics (CoC mode)
-- `:LspStatus` — vim-lsp server status (vim-lsp mode)
-- `:ALEInfo` — ALE linter configuration for current file
-- `:messages` — recent Vim messages (errors, warnings)
-- `:scriptnames` — all loaded scripts (check if a plugin loaded)
+The popup appears after pressing `,` and waiting 500ms (`timeoutlen=500`).
 
 ---
 

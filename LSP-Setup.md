@@ -1,27 +1,29 @@
 # LSP Setup
 
-chopsticks uses a tiered LSP backend system. The correct backend is selected automatically at startup based on your environment — no manual configuration is needed.
+chopsticks uses a tiered LSP backend system. The correct backend is selected
+automatically at startup — no manual configuration needed.
 
 ---
 
-## Backend Selection Logic
+## Backend Selection
 
 ```
 Condition                               Backend
-──────────────────────────────────────────────────────────
+-------------------------------------------------------
 Vim 8.0.1453+ AND Node.js 14.14+    →  CoC (coc.nvim)
 Vim 8.0+ (no Node.js)               →  vim-lsp
 Any configuration                    →  ALE (always active)
 ```
 
-Runtime flags set in `.vimrc` after `plug#end()`:
+Runtime flags (set in `.vimrc` after `plug#end()`):
 
 ```vim
-let g:use_coc    = (has('nvim') || has('patch-8.0.1453')) && executable('node') && exists('g:plugs["coc.nvim"]')
+let g:use_coc    = (has('patch-8.0.1453')) && executable('node') && exists('g:plugs["coc.nvim"]')
 let g:use_vimlsp = !g:use_coc && has('patch-8.0.0') && exists('g:plugs["vim-lsp"]')
 ```
 
-Both backends provide **identical key mappings**: `gd`, `gy`, `gi`, `gr`, `K`, `[g`, `]g`, `,rn`, `,ca`, `,f`, `,ws`, `,o`, `,cD`.
+Both backends expose **identical key mappings**: `gd`, `gy`, `gi`, `gr`, `K`,
+`[g`, `]g`, `,rn`, `,ca`, `,f`, `,ws`, `,o`, `,cD`.
 
 ---
 
@@ -29,9 +31,9 @@ Both backends provide **identical key mappings**: `gd`, `gy`, `gi`, `gr`, `K`, `
 
 Requires **Vim 8.0.1453+** and **Node.js 14.14+**.
 
-### Install CoC Language Servers
+### Install CoC Extensions
 
-From inside Vim:
+From inside Vim (or let `install.sh` handle it):
 
 ```vim
 :CocInstall coc-pyright          " Python (Pyright)
@@ -42,9 +44,44 @@ From inside Vim:
 :CocInstall coc-yaml             " YAML
 :CocInstall coc-html coc-css     " HTML, CSS
 :CocInstall coc-sh               " Shell / Bash
+:CocInstall coc-sql              " SQL
 ```
 
-### CoC-Specific Key Mappings
+Or all at once:
+
+```vim
+:CocInstall coc-json coc-tsserver coc-pyright coc-sh coc-html coc-css coc-yaml coc-go coc-rust-analyzer coc-sql
+```
+
+### Markdown LSP (marksman)
+
+Markdown LSP is handled differently — `coc-marksman` does not exist on npm.
+Instead, `marksman` is configured as a native language server in `coc-settings.json`:
+
+```json
+{
+  "languageserver": {
+    "marksman": {
+      "command": "marksman",
+      "args": ["server"],
+      "filetypes": ["markdown"],
+      "rootPatterns": [".git", ".marksman.toml"]
+    }
+  }
+}
+```
+
+This file is at `~/.vim/coc-settings.json` (symlinked from the repo by `install.sh`).
+
+Install the `marksman` binary:
+
+```bash
+brew install marksman                 # macOS
+sudo pacman -S marksman               # Arch
+./install.sh                          # auto-installs on all platforms
+```
+
+### CoC-Specific Keys
 
 | Key | Action |
 |-----|--------|
@@ -55,149 +92,62 @@ From inside Vim:
 | `,cc` | CoC command list |
 | `,cr` | Resume last CoC list |
 | `Ctrl+Space` | Trigger completion manually |
-| `Ctrl+f` / `Ctrl+b` | Scroll floating window (Vim 8.2.0750+) |
-
-### CoC Configuration File
-
-CoC reads `~/.vim/coc-settings.json`. Create or edit it with:
-
-```vim
-:CocConfig
-```
-
-Example:
-
-```json
-{
-  "suggest.maxCompleteItemCount": 20,
-  "diagnostic.errorSign": "X",
-  "diagnostic.warningSign": "!",
-  "python.pythonPath": "/usr/bin/python3"
-}
-```
-
-### CoC Status Line
-
-CoC integrates with vim-airline automatically. Current function name and error count are shown in the status line via:
-
-```vim
-set statusline^=%{coc#status()}%{get(b:,'coc_current_function','')}
-```
-
-### Symbol Highlighting
-
-Under CoC, the symbol under the cursor and all its references are highlighted after `updatetime` (300ms) via `CocActionAsync('highlight')`.
 
 ---
 
 ## Backend 2: vim-lsp
 
-Used when Node.js is unavailable. Pure VimScript implementation — no external runtime required beyond the language server binaries themselves.
+Used automatically when Node.js is not available. Pure VimScript, no external
+runtime required.
 
 ### Install Language Servers
 
-Open a file of your target language and run:
+Open a source file of the target language, then:
 
 ```vim
 :LspInstallServer
 ```
 
-`vim-lsp-settings` auto-detects the filetype and downloads the correct binary. Servers are installed to `~/.local/share/vim-lsp-settings/servers/` by default.
+`vim-lsp-settings` detects the filetype and downloads the correct server binary.
 
-Configured language server mappings:
+Check status:
+
+```vim
+:LspStatus
+```
+
+### Configured Servers
 
 | Filetype | Server |
 |----------|--------|
-| Python | `pylsp`, `pyright-langserver` |
-| Go | `gopls` |
-| Rust | `rust-analyzer` |
-| TypeScript | `typescript-language-server` |
-| JavaScript | `typescript-language-server` |
-| Shell | `bash-language-server` |
+| Python | pylsp, pyright-langserver |
+| Go | gopls |
+| Rust | rust-analyzer |
+| TypeScript/JavaScript | typescript-language-server |
+| Shell | bash-language-server |
+| HTML | vscode-html-language-server |
+| CSS/SCSS | vscode-css-language-server |
+| JSON | vscode-json-language-server |
+| YAML | yaml-language-server |
+| Markdown | marksman |
+| SQL | sqls |
 
-### Check Server Status
+### vim-lsp Notes
 
-```vim
-:LspStatus      " show running servers and their state
-```
-
-### vim-lsp Sign Column
-
-```
-X   error
-!   warning
-i   information
->   hint
-```
-
-### Auto-Format on Save (vim-lsp)
-
-When vim-lsp is active, auto-format on save runs `LspDocumentFormatSync` via `BufWritePre` for: `python`, `go`, `rust`, `typescript`, `javascript`, `sh`.
-
-**Note:** When vim-lsp is active, ALE's `fix_on_save` is automatically disabled (`g:ale_fix_on_save = !g:use_vimlsp`) to prevent double-formatting.
-
-### asyncomplete Settings
-
-```vim
-set completeopt=menuone,noinsert,noselect
-let g:asyncomplete_auto_popup = 1
-let g:asyncomplete_popup_delay = 200   " ms before popup appears
-```
+- Tab/Enter/Shift+Tab completion mirrors CoC behavior
+- Format-on-save active for: Python, Go, Rust, TypeScript, JavaScript, Shell
+- ALE fix-on-save disabled in vim-lsp mode (avoids double-format)
 
 ---
 
-## ALE (Always Active)
+## ALE (always active)
 
-ALE handles linting regardless of which LSP backend is selected.
+ALE provides async linting regardless of which LSP backend is active.
 
-### Configured Linters
-
-| Language | Linters |
-|----------|---------|
-| Python | `flake8`, `pylint` |
-| JavaScript | `eslint` |
-| TypeScript | `eslint`, `tsserver` |
-| Go | `gopls`, `golint` |
-| Rust | `cargo` |
-| Shell | `shellcheck` |
-| YAML | `yamllint` |
-| Dockerfile | `hadolint` |
-
-### Configured Fixers (auto-format)
-
-| Language | Fixers |
-|----------|--------|
-| All | `remove_trailing_lines`, `trim_whitespace` |
-| Python | `black`, `isort` |
-| JavaScript | `prettier`, `eslint` |
-| TypeScript | `prettier`, `eslint` |
-| Go | `gofmt`, `goimports` |
-| Rust | `rustfmt` |
-| JSON | `prettier` |
-| YAML | `prettier` |
-| HTML | `prettier` |
-| CSS | `prettier` |
-| Markdown | `prettier` |
-
-### ALE Behavior
-
-- Linting runs on file **save** and **open** (not on every keystroke)
-- Signs use ASCII: `X` error, `!` warning
-- `fix_on_save` is enabled unless vim-lsp is active
-
----
-
-## Completion Popup
-
-Both backends use `pumheight=15` to cap the popup menu at 15 entries.
-
-Navigation:
-
-| Key | Action |
-|-----|--------|
-| `Tab` | Next item |
-| `Shift+Tab` | Previous item |
-| `Enter` | Confirm selection |
+- Lints on file open and on leaving insert mode
+- Signs: `X` = error, `!` = warning
+- Navigate: `[e` / `]e`, detail: `,aD`
+- Fix-on-save: enabled when using CoC, disabled when using vim-lsp
 
 ---
 

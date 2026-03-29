@@ -8,9 +8,12 @@
 | git | any | **Yes** | Clone repo, vim-fugitive |
 | curl | any | **Yes** | vim-plug auto-install |
 | Node.js | 14.14+ | Optional | Enables CoC LSP (full-featured) |
+| Python 3 | any | Optional | pip tools (black, flake8, etc.) |
+| Go | any | Optional | Go tools (gopls, goimports, staticcheck) |
 | ripgrep (rg) | any | Optional | `:Rg` project-wide search |
 | fzf | any | Optional | `Ctrl+p` fuzzy file search |
 | ctags | any | Optional | `F8` tag browser |
+| marksman | any | Optional | Markdown LSP |
 
 ---
 
@@ -21,18 +24,40 @@ git clone https://github.com/m1ngsama/chopsticks.git ~/.vim
 cd ~/.vim && ./install.sh
 ```
 
-The installer performs these steps in order:
+The installer performs these steps:
 
-1. **Preflight checks** — verifies `vim` is on `$PATH` and `.vimrc` exists in the cloned directory
-2. **Version check** — warns if Vim < 8.0 (some features require 8.0+)
-3. **Node.js detection** — decides whether CoC or vim-lsp will be used
-4. **Backup** — moves any existing `~/.vimrc` to `~/.vimrc.backup.<timestamp>`
-5. **Symlink** — creates `~/.vimrc -> ~/.vim/.vimrc`
-6. **vim-plug** — downloads `~/.vim/autoload/plug.vim` if not present
-7. **Plugins** — runs `:PlugInstall` headlessly
-8. **CoC servers** (interactive) — if Node.js is available, asks whether to install common language server extensions
+1. Preflight — verifies `vim` is on `$PATH`, detects OS and package managers
+2. Version check — warns if Vim < 8.0
+3. Backup — moves any existing `~/.vimrc` to `~/.vimrc.backup.<timestamp>`
+4. Symlinks — creates `~/.vimrc -> ~/.vim/.vimrc` and `~/.vim/coc-settings.json`
+5. vim-plug — downloads `~/.vim/autoload/plug.vim` if not present
+6. Plugins — runs `:PlugInstall` (stdin-safe: uses `</dev/null`)
+7. System tools — ripgrep, fzf, ctags, shellcheck, hadolint, marksman
+8. npm tools — prettier, markdownlint-cli, stylelint, eslint, typescript
+9. Python tools — black, isort, flake8, pylint, yamllint, sqlfluff
+   (pip3 bootstrapped automatically if python3 present but pip3 absent)
+10. Go tools — gopls, goimports, staticcheck
+11. CoC extensions — coc-json, coc-tsserver, coc-pyright, coc-sh, coc-html,
+    coc-css, coc-yaml, coc-go, coc-rust-analyzer, coc-sql
 
-No root access is required.
+No root access required for most steps (package manager steps use sudo).
+
+### Supported platforms
+
+| Platform | Package manager |
+|----------|----------------|
+| macOS | Homebrew (brew) |
+| Debian / Ubuntu | apt |
+| Arch Linux | pacman |
+| Fedora | dnf |
+
+### Non-interactive mode
+
+```bash
+./install.sh --yes
+```
+
+Answers "yes" to all prompts. Useful for CI or server provisioning.
 
 ---
 
@@ -42,20 +67,24 @@ No root access is required.
 # 1. Clone
 git clone https://github.com/m1ngsama/chopsticks.git ~/.vim
 
-# 2. Symlink
+# 2. Symlink vimrc
 ln -sf ~/.vim/.vimrc ~/.vimrc
 
-# 3. Install vim-plug
+# 3. Symlink CoC settings (Markdown LSP config)
+mkdir -p ~/.vim
+ln -sf ~/.vim/coc-settings.json ~/.vim/coc-settings.json
+
+# 4. Install vim-plug
 curl -fLo ~/.vim/autoload/plug.vim --create-dirs \
     https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 
-# 4. Install plugins
-vim +PlugInstall +qall
+# 5. Install plugins
+vim +PlugInstall +qall </dev/null
 ```
 
 ---
 
-## LSP Selection
+## LSP Backend Selection
 
 The configuration detects which backend to activate at startup:
 
@@ -65,72 +94,30 @@ Vim 8.0+ without Node.js           →  vim-lsp (pure VimScript LSP)
 All configurations                  →  ALE    (async lint, always on)
 ```
 
-### With Node.js — CoC
-
-After installation, open Vim and install language server extensions for your languages:
-
-```vim
-:CocInstall coc-pyright       " Python
-:CocInstall coc-tsserver      " JavaScript / TypeScript
-:CocInstall coc-go            " Go
-:CocInstall coc-rust-analyzer " Rust
-:CocInstall coc-json coc-yaml " JSON, YAML
-:CocInstall coc-html coc-css  " HTML, CSS
-:CocInstall coc-sh            " Shell
-```
-
-Or install common ones all at once (the installer can do this for you):
-
-```vim
-:CocInstall coc-json coc-tsserver coc-pyright coc-sh coc-html coc-css coc-yaml
-```
-
-### Without Node.js — vim-lsp
-
-Open a source file and run:
-
-```vim
-:LspInstallServer
-```
-
-`vim-lsp-settings` detects the filetype and installs the correct language server binary automatically. Supported: `pylsp`, `pyright-langserver`, `gopls`, `rust-analyzer`, `typescript-language-server`, `bash-language-server`, and all others in the vim-lsp-settings registry.
-
-Check status:
-
-```vim
-:LspStatus
-```
+See [[LSP-Setup]] for detailed configuration.
 
 ---
 
 ## Optional Tools
 
-Install these separately for the best experience:
+`install.sh` installs these automatically. To install manually:
 
 ```bash
-# ripgrep — project-wide search (,rg)
-# Ubuntu/Debian
-sudo apt install ripgrep
-# macOS
-brew install ripgrep
+# System tools
+brew install ripgrep fzf universal-ctags shellcheck hadolint marksman  # macOS
+sudo apt install ripgrep fzf universal-ctags shellcheck                # Debian/Ubuntu
+sudo pacman -S ripgrep fzf ctags shellcheck hadolint marksman          # Arch
 
-# fzf — fuzzy file finder (Ctrl+p)
-# Ubuntu/Debian
-sudo apt install fzf
-# macOS
-brew install fzf
+# Python linters/formatters
+pip3 install black isort flake8 pylint yamllint sqlfluff
 
-# ctags — tag browser (F8)
-# Ubuntu/Debian
-sudo apt install universal-ctags
-# macOS
-brew install universal-ctags
+# JavaScript/TypeScript
+npm install -g prettier eslint typescript markdownlint-cli stylelint
 
-# Language linters / formatters
-pip install black flake8 pylint isort        # Python
-npm install -g prettier eslint typescript    # JavaScript/TypeScript
-go install golang.org/x/tools/gopls@latest  # Go
-sudo apt install shellcheck                  # Shell
+# Go tools
+go install golang.org/x/tools/gopls@latest
+go install golang.org/x/tools/cmd/goimports@latest
+go install honnef.co/go/tools/cmd/staticcheck@latest
 ```
 
 ---
@@ -141,20 +128,16 @@ sudo apt install shellcheck                  # Shell
 vim
 ```
 
-The startup screen (vim-startify) should appear. Press `,` and wait 500ms to see the keybinding guide.
-
-Run `:PlugStatus` to confirm all plugins are installed.
+The startup screen (vim-startify) should appear. Press `,` and wait 500ms to see
+the keybinding guide. Run `:PlugStatus` to confirm all plugins are installed.
 
 ---
 
 ## Updating
 
 ```bash
-# Update plugin list
-vim +PlugUpdate +qall
-
-# Pull config changes
-cd ~/.vim && git pull
+cd ~/.vim && git pull       # pull config changes
+vim +PlugUpdate +qall       # update plugins
 ```
 
 ---
@@ -162,10 +145,8 @@ cd ~/.vim && git pull
 ## Uninstall
 
 ```bash
-# Remove plugins and config directory
 rm -rf ~/.vim ~/.vim/plugged
-
-# Restore backup if you had one
+# Restore backup if you had one:
 mv ~/.vimrc.backup.<timestamp> ~/.vimrc
 ```
 

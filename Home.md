@@ -1,12 +1,14 @@
 # chopsticks — Vim Configuration
 
-A native Vim configuration engineered for production workflows.
-Vim 8.0+ · Auto-fallback TTY support · Zero icon fonts · Tiered LSP.
+A native Vim configuration engineered for full-stack development workflows.
+Vim 8.0+ · Tiered LSP (CoC or vim-lsp) · TTY-aware · Zero icon fonts · 14 languages.
 
-```
+```bash
 git clone https://github.com/m1ngsama/chopsticks.git ~/.vim
 cd ~/.vim && ./install.sh
 ```
+
+**Version: v1.0.0**
 
 ---
 
@@ -14,7 +16,7 @@ cd ~/.vim && ./install.sh
 
 | Page | Description |
 |------|-------------|
-| [[Installation]] | Full install walkthrough, prerequisites, manual steps |
+| [[Installation]] | Full install walkthrough, all platforms, manual steps |
 | [[Key-Mappings]] | Every keybinding, organized by category |
 | [[LSP-Setup]] | CoC (Node.js) and vim-lsp (no Node.js) configuration |
 | [[Language-Support]] | Per-language formatters, linters, and indent rules |
@@ -41,22 +43,21 @@ cd ~/.vim && ./install.sh
 
 ```
 Leader key: , (comma)
-
 Press , and wait 500ms → interactive keybinding guide
 
 Top 10 keys:
-  Ctrl+n      File tree
-  Ctrl+p      Fuzzy file search
-  gd          Go to definition
-  K           Show docs
-  [g / ]g     Prev/next diagnostic
-  ,rn         Rename symbol
-  ,gs         Git status
-  ,rg         Search project (ripgrep)
-  ,w / ,q     Save / Quit
-  ,           (pause) Show all shortcuts
+  Ctrl+n          File tree
+  Ctrl+p          Fuzzy file search (git-aware)
+  gd              Go to definition
+  K               Show docs
+  [g / ]g         Prev/next diagnostic
+  ,rn             Rename symbol
+  ,gs             Git status
+  ,rg             Search project (ripgrep)
+  ,w / ,q         Save / Quit
+  ,               (pause 500ms) Show all shortcuts
 ```
 
 ---
 
-*MIT License · [Source](https://github.com/m1ngsama/chopsticks)*
+*v1.0.0 · MIT License · [Source](https://github.com/m1ngsama/chopsticks) · [Releases](https://github.com/m1ngsama/chopsticks/releases)*
