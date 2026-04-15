@@ -12,24 +12,9 @@
 
 ---
 
-## CoC not working
-
-```bash
-node --version   # must be >= 14.14
-```
-
-Check CoC log inside Vim:
-
-```vim
-:CocInfo
-:CocOpenLog
-```
-
----
-
 ## Markdown LSP not starting
 
-`coc-marksman` does not exist on npm. Markdown LSP requires the `marksman` binary:
+Markdown LSP requires the `marksman` binary:
 
 ```bash
 marksman --version    # check if installed
@@ -40,16 +25,17 @@ sudo pacman -S marksman               # Arch
 ./install.sh                          # all platforms (automatic)
 ```
 
-Also verify `~/.vim/coc-settings.json` exists and is symlinked:
+Also verify `~/.vim/coc-settings.json` exists (this file configures marksman):
 
 ```bash
 ls -la ~/.vim/coc-settings.json
 ```
 
-If missing, run `install.sh` again or manually:
+If the repo is cloned to `~/.vim`, the file is already in place. If you cloned
+elsewhere, copy or symlink it:
 
 ```bash
-ln -sf ~/.vim/coc-settings.json ~/.vim/coc-settings.json
+ln -sf /path/to/chopsticks/coc-settings.json ~/.vim/coc-settings.json
 ```
 
 ---
@@ -101,7 +87,7 @@ cd ~/.vim && git pull && vim +PlugUpdate +qall </dev/null
 ```
 
 The fix: `g:go_gopls_enabled = 0` prevents vim-go from launching its own gopls
-(which conflicted with coc-go). `:GoUpdateBinaries` post-install hook removed.
+(which conflicted with vim-lsp). `:GoUpdateBinaries` post-install hook removed.
 
 ---
 
@@ -160,17 +146,4 @@ Use `:Files` (`,` then type `Files`) to search all files including untracked.
 
 ---
 
-## Which-key popup not appearing
-
-Ensure `vim-which-key` is installed:
-
-```vim
-:PlugStatus    " check if vim-which-key is listed
-:PlugInstall   " install if missing
-```
-
-The popup appears after pressing `,` and waiting 500ms (`timeoutlen=500`).
-
----
-
-← [[Configuration-Reference]] | [[Home]] →
+<- [[Configuration-Reference]] | [[Home]] ->

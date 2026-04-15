@@ -1,76 +1,12 @@
 # LSP 配置指南
 
-chopsticks 使用分层 LSP 后端系统，启动时根据环境自动选择，无需手动配置。
+chopsticks 使用 vim-lsp 作为唯一的 LSP 后端，纯 VimScript 实现，无需 Node.js。
 
 ---
 
-## 后端选择逻辑
+## vim-lsp
 
-```
-条件                                      后端
------------------------------------------------------------
-Vim 8.0.1453+ 且 Node.js 14.14+  →  CoC（coc.nvim）
-Vim 8.0+（无 Node.js）           →  vim-lsp
-所有配置                          →  ALE（始终启用）
-```
-
-两种后端使用**相同的按键映射**：`gd`, `gy`, `gi`, `gr`, `K`, `[g`, `]g`,
-`,rn`, `,ca`, `,f`, `,ws`, `,o`, `,cD`。
-
----
-
-## 后端一：CoC（coc.nvim）
-
-需要 **Vim 8.0.1453+** 和 **Node.js 14.14+**。
-
-### 安装 CoC 扩展
-
-在 Vim 内执行（或由 `install.sh` 自动安装）：
-
-```vim
-:CocInstall coc-pyright          " Python（Pyright）
-:CocInstall coc-tsserver         " JavaScript / TypeScript
-:CocInstall coc-go               " Go
-:CocInstall coc-rust-analyzer    " Rust
-:CocInstall coc-json             " JSON
-:CocInstall coc-yaml             " YAML
-:CocInstall coc-html coc-css     " HTML、CSS
-:CocInstall coc-sh               " Shell / Bash
-:CocInstall coc-sql              " SQL
-```
-
-### Markdown LSP（marksman）
-
-Markdown LSP 通过 `coc-settings.json` 配置原生语言服务器（`coc-marksman` 这个 npm 包并不存在）：
-
-```json
-{
-  "languageserver": {
-    "marksman": {
-      "command": "marksman",
-      "args": ["server"],
-      "filetypes": ["markdown"],
-      "rootPatterns": [".git", ".marksman.toml"]
-    }
-  }
-}
-```
-
-此文件位于 `~/.vim/coc-settings.json`（由 `install.sh` 自动创建符号链接）。
-
-安装 `marksman` 二进制文件：
-
-```bash
-brew install marksman           # macOS
-sudo pacman -S marksman         # Arch
-./install.sh                    # 所有平台（自动处理）
-```
-
----
-
-## 后端二：vim-lsp
-
-当 Node.js 不可用时自动启用。纯 VimScript 实现，无外部运行时依赖。
+纯 VimScript LSP 客户端，无外部运行时依赖。配合 asyncomplete.vim 提供异步补全。
 
 ### 安装语言服务器
 
@@ -104,16 +40,68 @@ sudo pacman -S marksman         # Arch
 | Markdown | marksman |
 | SQL | sqls |
 
+### 按键映射
+
+| 按键 | 功能 |
+|------|------|
+| `gd` | 跳转到定义 |
+| `gy` | 跳转到类型定义 |
+| `gi` | 跳转到实现 |
+| `gr` | 查找所有引用 |
+| `K` | 悬停显示文档 |
+| `[g` | 上一个诊断 |
+| `]g` | 下一个诊断 |
+| `,rn` | 重命名符号 |
+| `,ca` | 光标处代码动作 |
+| `,f` | 格式化选区/当前行 |
+| `,ws` | 工作区符号搜索 |
+| `,o` | 文件大纲 |
+
+### vim-lsp 说明
+
+- Tab/Enter/Shift+Tab 补全操作
+- 支持保存时自动格式化：Python, Go, Rust, TypeScript, JavaScript, Shell
+- ALE fix-on-save 在 vim-lsp 模式下禁用（避免双重格式化）
+
+---
+
+## Markdown LSP（marksman）
+
+Markdown LSP 通过 `coc-settings.json` 配置 marksman 语言服务器：
+
+```json
+{
+  "languageserver": {
+    "marksman": {
+      "command": "marksman",
+      "args": ["server"],
+      "filetypes": ["markdown"],
+      "rootPatterns": [".git", ".marksman.toml"]
+    }
+  }
+}
+```
+
+此文件位于 `~/.vim/coc-settings.json`（仓库克隆到 `~/.vim` 后已在正确位置）。
+
+安装 `marksman` 二进制文件：
+
+```bash
+brew install marksman           # macOS
+sudo pacman -S marksman         # Arch
+./install.sh                    # 所有平台（自动处理）
+```
+
 ---
 
 ## ALE（始终启用）
 
-无论使用哪种 LSP 后端，ALE 都会提供异步 Lint：
+ALE 提供异步 Lint，与 vim-lsp 互补：
 
 - 打开文件时和离开插入模式时检查
 - 边栏标记：`X` = 错误，`!` = 警告
 - 导航：`[e` / `]e`，查看详情：`,aD`
-- 使用 CoC 时启用保存时自动修复；使用 vim-lsp 时禁用（避免双重格式化）
+- fix-on-save 在 vim-lsp 模式下禁用（避免双重格式化）
 
 ---
 

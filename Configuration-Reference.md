@@ -5,7 +5,7 @@
 ## Design Principles
 
 - **KISS** — No icon fonts, no Unicode glyphs, plain ASCII throughout
-- **Tiered LSP** — CoC (full) with vim-lsp fallback; works with or without Node.js
+- **Pure VimScript LSP** — vim-lsp, no Node.js required
 - **TTY-aware** — Automatic detection and optimization for console/SSH environments
 - **Engineering-first** — Git workflow, session management, project-local config
 - **Batteries included** — `install.sh` handles all dependencies automatically
@@ -19,11 +19,9 @@ Set automatically in `.vimrc` after `plug#end()` based on environment:
 
 | Flag | Type | Meaning |
 |------|------|---------|
-| `g:use_coc` | 0/1 | 1 when Vim 8.0.1453+ AND Node.js 14.14+ AND coc.nvim loaded |
-| `g:use_vimlsp` | 0/1 | 1 when no CoC, Vim 8.0+ AND vim-lsp loaded |
-| `g:is_tty` | 0/1 | 1 when running in a TTY (`$TERM=linux` or `screen`) |
+| `g:is_tty` | 0/1 | 1 when running in a TTY (detected via `$TERM`: empty, `dumb`, `linux`, `screen`, or `builtin`) |
 
-These flags gate all conditional configuration — plugin settings, keybindings,
+This flag gates conditional configuration — plugin settings, keybindings,
 autocmds, and UI behavior.
 
 ---
@@ -36,8 +34,6 @@ When `g:is_tty = 1`:
 - cursorline disabled
 - indentLine disabled
 - FZF preview windows disabled
-- NERDTree auto-open on `vim .` skipped
-- Powerline separators replaced with plain ASCII in airline
 - `synmaxcol` reduced from 200 to 120
 - `lazyredraw` enabled
 - Files > 512 KB have syntax disabled
@@ -51,9 +47,11 @@ When `g:is_tty = 1`:
 |------|---------|
 | `.vimrc` | Main configuration (~1300 lines) |
 | `install.sh` | Cross-platform installer |
-| `coc-settings.json` | CoC configuration (marksman Markdown LSP, format-on-save) |
+| `coc-settings.json` | Marksman Markdown LSP configuration |
 | `QUICKSTART.md` | 5-minute getting-started guide |
-| `CHANGELOG.md` | Version history |
+| `README.md` | Key mapping documentation |
+| `LICENSE` | MIT License |
+| `get.sh` | Quick bootstrap script |
 
 ---
 
@@ -66,26 +64,24 @@ doubling when `.vimrc` is re-sourced with `,sv`:
 |---------|---------|--------|
 | `ChopstickTabHistory` | TabLeave | Track last tab |
 | `ChopstickResize` | VimResized | Equalize splits |
-| `ChopstickStdin` | StdinReadPre | Track stdin reads |
-| `ChopstickStartup` | VimEnter, User Startified | Layout on startup |
-| `NERDTreeAutoClose` | BufEnter | Close vim if only NERDTree left |
-| `CocHighlight` | CursorHold | Highlight symbol references |
+| `ChopstickStartup` | VimEnter, StdinReadPre, User Startified | Layout on startup, detect stdin |
 | `ChopstickCleanup` | BufWritePre | Strip trailing whitespace |
 | `ChopstickFiletype` | BufReadPost, BufNewFile, FileType | Indent + filetype settings |
+| `ChopstickFormatOptions` | FileType | Set format options per filetype |
+| `ChopstickPaste` | InsertLeave | Auto-disable paste mode |
 | `BWCCreateDir` | BufWritePre | Auto-create parent directories |
 | `LargeFile` | BufReadPre | Disable features for files > 10 MB |
 | `ChopstickTTYLargeFile` | BufReadPre | TTY: disable syntax for files > 512 KB |
 | `TTYMessage` | VimEnter | Show TTY mode message once |
-| `ChopstickWhichKey` | VimEnter | Register which-key bindings |
-| `ChopstickStartify` | User Startified | Fix buftype for NERDTree compat |
+| `SLColors` | ColorScheme | Update custom statusline colors |
 | `lsp_install` | User lsp_buffer_enabled | Configure vim-lsp per-buffer |
+| `PlugBootstrap` | VimEnter | Auto-install vim-plug if missing |
 
 ---
 
 ## Plugin List
 
 ### Navigation
-- **NERDTree** — file tree explorer
 - **fzf + fzf.vim** — fuzzy finder (file, buffer, tag, ripgrep)
 
 ### Git
@@ -93,53 +89,57 @@ doubling when `.vimrc` is re-sourced with `,sv`:
 - **vim-gitgutter** — diff signs in sign column (`+`, `~`, `-`)
 
 ### LSP and Completion
-- **coc.nvim** — full LSP + completion + snippets (requires Node.js 14.14+)
-- **vim-lsp** — pure VimScript LSP client (no Node.js fallback)
+- **vim-lsp** — pure VimScript LSP client (no Node.js required)
 - **vim-lsp-settings** — auto-configure language servers for vim-lsp
 - **asyncomplete.vim** — async completion engine for vim-lsp
+- **asyncomplete-lsp.vim** — LSP source for asyncomplete
 
 ### Linting
 - **ALE** — asynchronous lint engine (always active)
 
 ### UI
-- **vim-airline** — status and tabline
+- **vim-colors-solarized** — color scheme
 - **vim-startify** — startup screen with sessions
-- **vim-which-key** — keybinding hint popup (`,` + 500ms)
 - **indentLine** — indent guide lines (non-TTY only)
 - **undotree** — undo history visualizer (`F5`)
-- **tagbar** — code structure sidebar (`F8`)
 
 ### Editing
 - **vim-surround** — change surrounding delimiters
 - **vim-commentary** — `gc` to toggle comments
+- **vim-repeat** — repeat plugin maps with `.`
 - **auto-pairs** — auto-close brackets and quotes
 - **vim-easymotion** — jump anywhere with `s`+2 chars
 - **vim-unimpaired** — bracket shortcut pairs (`[q`/`]q`, etc.)
 - **targets.vim** — extra text objects
-- **vim-snippets** — snippet library
 
-### Language Packs
-- **vim-polyglot** — syntax for 100+ languages
-- **vim-go** — Go development (highlighting + formatting; LSP via coc-go)
+### Markdown
+- **vim-markdown** — Markdown syntax and features
+- **previm** — Markdown preview in browser
+
+### Language Syntax
+- **vim-javascript** — JavaScript syntax
+- **yats.vim** — TypeScript syntax
+- **vim-go** — Go development (highlighting + formatting; LSP via gopls)
 
 ### Session
 - **vim-obsession** — continuous session saving (`:Obsess`)
-- **vim-prosession** — project-level session management
-
-### Color Schemes
-- **gruvbox** (default), **dracula**, **solarized**, **onedark**
+- **vim-tmux-navigator** — seamless Vim/tmux pane navigation
 
 ---
 
 ## Color Scheme
 
-Change in `~/.vimrc`:
-
-```vim
-colorscheme dracula    " or: gruvbox, solarized, onedark
-```
+chopsticks uses **solarized** as its color scheme.
 
 True color enabled when `$COLORTERM=truecolor`. Falls back to 256-color, then 16-color (TTY).
+
+---
+
+## Statusline
+
+chopsticks uses a **custom native statusline** built with the `SLBuild` function.
+No external statusline plugin is required. The statusline shows file path, modified
+flag, filetype, encoding, line/column info, and git branch (via vim-fugitive).
 
 ---
 
@@ -157,4 +157,4 @@ Loaded automatically via `set exrc`. Security-restricted via `set secure`.
 
 ---
 
-← [[Language-Support]] | [[Troubleshooting]] →
+<- [[Language-Support]] | [[Troubleshooting]] ->

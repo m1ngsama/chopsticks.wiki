@@ -1,6 +1,6 @@
 # Key Mappings
 
-Leader key: `,` (comma). Press `,` and wait 500ms for the interactive popup guide.
+Leader key: `,` (comma). Press `,?` for the built-in cheat sheet.
 
 ---
 
@@ -8,11 +8,12 @@ Leader key: `,` (comma). Press `,` and wait 500ms for the interactive popup guid
 
 | Key | Action |
 |-----|--------|
-| `Ctrl+n` | Toggle file tree (NERDTree) |
-| `,n` | Reveal current file in NERDTree |
+| `,e` | Open file browser (netrw) |
+| `,E` | Open file browser in current file's directory (netrw) |
 | `Ctrl+p` | Fuzzy file search (FZF — git-aware inside repos) |
 | `,b` | Search open buffers (FZF) |
 | `,rg` | Project-wide search (ripgrep + FZF) |
+| `,rG` | Ripgrep word under cursor (fixed-string) |
 | `,rt` | Search tags (FZF) |
 | `,gF` | Search git-tracked files (FZF) |
 | `,l` | Next buffer |
@@ -38,9 +39,7 @@ Leader key: `,` (comma). Press `,` and wait 500ms for the interactive popup guid
 
 ---
 
-## Code Intelligence (CoC / vim-lsp)
-
-These mappings are identical for both LSP backends.
+## Code Intelligence (vim-lsp)
 
 | Key | Action |
 |-----|--------|
@@ -54,21 +53,12 @@ These mappings are identical for both LSP backends.
 | `,rn` | Rename symbol |
 | `,f` | Format selection (visual) or format (normal) |
 | `,ca` | Code action at cursor |
-| `,cA` | Code action on file (CoC) |
 | `,o` | File outline |
 | `,ws` | Workspace symbols |
 | `,cD` | Diagnostics list |
-| `,cr` | Resume last CoC list (CoC) |
-| `,qf` | Quick-fix current line (CoC) |
-| `,cl` | Run code lens (CoC) |
-| `,cc` | CoC command list (CoC) |
-| `,ad` | Show diagnostics floating window (CoC) |
 | `Tab` | Next completion item |
 | `Shift+Tab` | Previous completion item |
 | `Enter` | Confirm completion |
-| `Ctrl+Space` | Trigger completion manually (CoC) |
-
-Text objects (CoC only): `if`/`af` — function, `ic`/`ac` — class
 
 ---
 
@@ -108,7 +98,7 @@ Signs in the gutter: `X` = error, `!` = warning
 | `,F` | Format entire file (= indent) |
 | `,W` | Strip trailing whitespace |
 | `,wa` | Save all open buffers |
-| `,wd` | Change CWD to current buffer's directory |
+| `,cd` | Change CWD to current buffer's directory |
 | `,cp` | Copy file path to system clipboard |
 | `,cf` | Copy filename to system clipboard |
 | `,y` | Yank to system clipboard |
@@ -116,10 +106,14 @@ Signs in the gutter: `X` = error, `!` = warning
 | `,*` | Search + replace word under cursor (project) |
 | `,qo` | Open quickfix list |
 | `,qc` | Close quickfix list |
-| `,m` | Open scratch markdown buffer |
+| `,ms` | Open scratch markdown buffer |
+| `,mp` | Markdown preview |
+| `,mt` | Markdown TOC (opens in side window) |
 | `,tv` | Open terminal (vertical split) |
 | `,th` | Open terminal (horizontal, 10 rows) |
-| `Esc` | Exit terminal mode |
+| `Esc Esc` | Exit terminal mode (double escape) |
+| `Ctrl+s` | Save from any mode |
+| `,?` | Cheat sheet |
 
 ---
 
@@ -127,6 +121,7 @@ Signs in the gutter: `X` = error, `!` = warning
 
 | Key | Action |
 |-----|--------|
+| `jk` | Exit insert mode |
 | `s`+2ch | EasyMotion — jump anywhere with 2 keystrokes |
 | `Space` | Toggle code fold |
 | `Y` | Yank to end of line (consistent with `D`, `C`) |
@@ -134,6 +129,8 @@ Signs in the gutter: `X` = error, `!` = warning
 | `Ctrl+d` / `Ctrl+u` | Half-page scroll (cursor centered) |
 | `>` | Indent (keeps visual selection) |
 | `<` | Dedent (keeps visual selection) |
+| `//` | Search visual selection |
+| `gV` | Reselect last paste |
 | `[q` / `]q` | Previous/next quickfix (vim-unimpaired) |
 | `[e` / `]e` | Previous/next ALE error/warning |
 | `0` | Jump to first non-blank character |
@@ -142,7 +139,7 @@ Signs in the gutter: `X` = error, `!` = warning
 | `F3` | Toggle line numbers |
 | `F4` | Toggle relative line numbers |
 | `F5` | Toggle undo history (UndoTree) |
-| `F8` | Toggle tag browser (Tagbar) |
+| `F6` | Toggle list chars |
 
 ---
 
@@ -158,4 +155,4 @@ Signs in the gutter: `X` = error, `!` = warning
 
 ---
 
-← [[Installation]] | [[LSP-Setup]] →
+<- [[Installation]] | [[LSP-Setup]] ->

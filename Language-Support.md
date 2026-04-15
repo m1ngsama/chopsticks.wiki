@@ -7,22 +7,22 @@ linters/fixers, and LSP servers.
 
 ## Summary Table
 
-| Language | Indent | Formatter | Linter | LSP (CoC) | LSP (vim-lsp) |
-|----------|--------|-----------|--------|-----------|---------------|
-| Python | 4sp | black, isort | flake8, pylint | coc-pyright | pylsp |
-| JavaScript | 2sp | prettier, eslint | eslint | coc-tsserver | typescript-language-server |
-| TypeScript | 2sp | prettier, eslint | eslint, tsserver | coc-tsserver | typescript-language-server |
-| Go | tab | gofmt, goimports | staticcheck | coc-go | gopls |
-| Rust | 4sp | rustfmt | cargo | coc-rust-analyzer | rust-analyzer |
-| Shell | 2sp | — | shellcheck | coc-sh | bash-language-server |
-| YAML | 2sp | prettier | yamllint | coc-yaml | yaml-language-server |
-| HTML | 2sp | prettier | — | coc-html | vscode-html-language-server |
-| CSS / SCSS | 2sp | prettier | stylelint | coc-css | vscode-css-language-server |
-| Less | 2sp | prettier | — | — | — |
-| JSON | 2sp | prettier | — | coc-json | vscode-json-language-server |
-| Markdown | 2sp | prettier | markdownlint | marksman (coc-settings.json) | marksman |
-| SQL | 4sp | sqlfluff | sqlfluff | — | sqls |
-| Dockerfile | 2sp | — | hadolint | — | — |
+| Language | Indent | Formatter | Linter | LSP (vim-lsp) |
+|----------|--------|-----------|--------|---------------|
+| Python | 4sp | black, isort | flake8, pylint | pylsp |
+| JavaScript | 2sp | prettier, eslint | eslint | typescript-language-server |
+| TypeScript | 2sp | prettier, eslint | eslint, tsserver | typescript-language-server |
+| Go | tab | gofmt, goimports | staticcheck | gopls |
+| Rust | 4sp | rustfmt | cargo | rust-analyzer |
+| Shell | 2sp | -- | shellcheck | bash-language-server |
+| YAML | 2sp | prettier | yamllint | yaml-language-server |
+| HTML | 2sp | prettier | -- | vscode-html-language-server |
+| CSS / SCSS | 2sp | prettier | stylelint | vscode-css-language-server |
+| Less | 2sp | prettier | -- | -- |
+| JSON | 2sp | prettier | -- | vscode-json-language-server |
+| Markdown | 2sp | prettier | markdownlint | marksman |
+| SQL | 4sp | sqlfluff | sqlfluff | sqls |
+| Dockerfile | 2sp | -- | hadolint | -- |
 
 ---
 
@@ -35,10 +35,10 @@ pip install black isort flake8 pylint
 ```
 
 ```vim
-:CocInstall coc-pyright
+:LspInstallServer    " open a .py file first
 ```
 
-- `black` + `isort` run on save (CoC mode)
+- `black` + `isort` run on save
 - `flake8` + `pylint` show diagnostics in sign column
 - Color column at column 88
 
@@ -53,11 +53,11 @@ npm install -g prettier eslint typescript
 ```
 
 ```vim
-:CocInstall coc-tsserver
+:LspInstallServer    " open a .js or .ts file first
 ```
 
 - `prettier` + `eslint` run on save
-- `tsserver` provides IntelliSense (types, completions, go-to-def)
+- `typescript-language-server` provides IntelliSense (types, completions, go-to-def)
 
 ---
 
@@ -72,12 +72,12 @@ go install honnef.co/go/tools/cmd/staticcheck@latest
 ```
 
 ```vim
-:CocInstall coc-go
+:LspInstallServer    " open a .go file first
 ```
 
 - `gofmt` + `goimports` run on save
 - `staticcheck` replaces archived `golint`
-- vim-go provides syntax highlighting; LSP handled by `coc-go` / `gopls`
+- vim-go provides syntax highlighting; LSP handled by `gopls` via vim-lsp
 
 ---
 
@@ -90,7 +90,7 @@ rustup component add rustfmt rust-analyzer
 ```
 
 ```vim
-:CocInstall coc-rust-analyzer
+:LspInstallServer    " open a .rs file first
 ```
 
 - `rustfmt` runs on save
@@ -108,7 +108,7 @@ sudo apt install shellcheck
 ```
 
 ```vim
-:CocInstall coc-sh
+:LspInstallServer    " open a .sh file first
 ```
 
 ---
@@ -122,7 +122,7 @@ pip install yamllint
 ```
 
 ```vim
-:CocInstall coc-yaml
+:LspInstallServer    " open a .yaml file first
 ```
 
 ---
@@ -136,7 +136,7 @@ npm install -g prettier
 ```
 
 ```vim
-:CocInstall coc-html
+:LspInstallServer    " open a .html file first
 ```
 
 ---
@@ -150,7 +150,7 @@ npm install -g prettier stylelint stylelint-config-standard
 ```
 
 ```vim
-:CocInstall coc-css
+:LspInstallServer    " open a .css file first
 ```
 
 ---
@@ -164,7 +164,7 @@ npm install -g prettier
 ```
 
 ```vim
-:CocInstall coc-json
+:LspInstallServer    " open a .json file first
 ```
 
 ---
@@ -178,8 +178,7 @@ npm install -g prettier markdownlint-cli
 brew install marksman    # macOS — or: ./install.sh
 ```
 
-Markdown LSP via `marksman` configured in `~/.vim/coc-settings.json` (not a
-CoC extension — configured as a native `languageserver` entry). See [[LSP-Setup]].
+Markdown LSP via `marksman` — see [[LSP-Setup]] for installation details.
 
 ---
 
@@ -208,4 +207,4 @@ sudo pacman -S hadolint         # Arch
 
 ---
 
-← [[LSP-Setup]] | [[Configuration-Reference]] →
+<- [[LSP-Setup]] | [[Configuration-Reference]] ->

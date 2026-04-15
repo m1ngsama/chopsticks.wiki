@@ -7,12 +7,12 @@
 | Vim | 8.0+ | **Yes** | Core editor |
 | git | any | **Yes** | Clone repo, vim-fugitive |
 | curl | any | **Yes** | vim-plug auto-install |
-| Node.js | 14.14+ | Optional | Enables CoC LSP (full-featured) |
+| Node.js | 14.14+ | Optional | Enables npm formatters (prettier, eslint) |
 | Python 3 | any | Optional | pip tools (black, flake8, etc.) |
 | Go | any | Optional | Go tools (gopls, goimports, staticcheck) |
 | ripgrep (rg) | any | Optional | `:Rg` project-wide search |
 | fzf | any | Optional | `Ctrl+p` fuzzy file search |
-| ctags | any | Optional | `F8` tag browser |
+| ctags | any | Optional | tag search (`,rt`) |
 | marksman | any | Optional | Markdown LSP |
 
 ---
@@ -31,14 +31,12 @@ The installer performs these steps:
 3. Backup — moves any existing `~/.vimrc` to `~/.vimrc.backup.<timestamp>`
 4. Symlinks — creates `~/.vimrc -> ~/.vim/.vimrc` and `~/.vim/coc-settings.json`
 5. vim-plug — downloads `~/.vim/autoload/plug.vim` if not present
-6. Plugins — runs `:PlugInstall` (stdin-safe: uses `</dev/null`)
+6. Plugins — runs `:PlugClean` + `:PlugInstall` (stdin-safe: uses `</dev/null`)
 7. System tools — ripgrep, fzf, ctags, shellcheck, hadolint, marksman
 8. npm tools — prettier, markdownlint-cli, stylelint, eslint, typescript
 9. Python tools — black, isort, flake8, pylint, yamllint, sqlfluff
    (pip3 bootstrapped automatically if python3 present but pip3 absent)
 10. Go tools — gopls, goimports, staticcheck
-11. CoC extensions — coc-json, coc-tsserver, coc-pyright, coc-sh, coc-html,
-    coc-css, coc-yaml, coc-go, coc-rust-analyzer, coc-sql
 
 No root access required for most steps (package manager steps use sudo).
 
@@ -70,31 +68,18 @@ git clone https://github.com/m1ngsama/chopsticks.git ~/.vim
 # 2. Symlink vimrc
 ln -sf ~/.vim/.vimrc ~/.vimrc
 
-# 3. Symlink CoC settings (Markdown LSP config)
-mkdir -p ~/.vim
-ln -sf ~/.vim/coc-settings.json ~/.vim/coc-settings.json
-
-# 4. Install vim-plug
+# 3. Install vim-plug
 curl -fLo ~/.vim/autoload/plug.vim --create-dirs \
     https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 
-# 5. Install plugins
+# 4. Install plugins
 vim +PlugInstall +qall </dev/null
 ```
 
----
-
-## LSP Backend Selection
-
-The configuration detects which backend to activate at startup:
-
-```
-Vim 8.0.1453+ AND Node.js 14.14+  →  CoC    (full LSP + snippets)
-Vim 8.0+ without Node.js           →  vim-lsp (pure VimScript LSP)
-All configurations                  →  ALE    (async lint, always on)
-```
-
-See [[LSP-Setup]] for detailed configuration.
+> **Note:** `coc-settings.json` is already inside the repo. When cloned to
+> `~/.vim`, the file is already in place — no symlink needed. If you clone the
+> repo elsewhere, symlink it manually:
+> `ln -sf /path/to/chopsticks/coc-settings.json ~/.vim/coc-settings.json`
 
 ---
 
@@ -128,8 +113,8 @@ go install honnef.co/go/tools/cmd/staticcheck@latest
 vim
 ```
 
-The startup screen (vim-startify) should appear. Press `,` and wait 500ms to see
-the keybinding guide. Run `:PlugStatus` to confirm all plugins are installed.
+The startup screen (vim-startify) should appear. Press `,?` for the cheat sheet.
+Run `:PlugStatus` to confirm all plugins are installed.
 
 ---
 
@@ -145,11 +130,11 @@ vim +PlugUpdate +qall       # update plugins
 ## Uninstall
 
 ```bash
-rm -rf ~/.vim ~/.vim/plugged
+rm -rf ~/.vim && rm -f ~/.vimrc
 # Restore backup if you had one:
 mv ~/.vimrc.backup.<timestamp> ~/.vimrc
 ```
 
 ---
 
-← [[Home]] | [[Key-Mappings]] →
+<- [[Home]] | [[Key-Mappings]] ->
