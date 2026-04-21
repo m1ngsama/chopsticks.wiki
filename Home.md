@@ -10,7 +10,7 @@ Then open vim. Plugins install automatically on first launch.
 
 ## What's in the box
 
-30 plugins. 12 modules. One `~/.vimrc` that sources them all.
+29 plugins. 12 modules. One `~/.vimrc` that sources them all.
 
 - **LSP** — go-to-definition, hover docs, rename, code actions. Pure VimScript (vim-lsp).
 - **Lint + format on save** — ALE runs black, prettier, gofmt, rustfmt automatically.

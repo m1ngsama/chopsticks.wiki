@@ -7,7 +7,7 @@
 ├── .vimrc              thin loader — sources modules in order
 ├── modules/
 │   ├── env.vim         g:is_tty, g:has_true_color
-│   ├── plugins.vim     vim-plug bootstrap + 30 declarations
+│   ├── plugins.vim     vim-plug bootstrap + 29 declarations
 │   ├── core.vim        settings, leader, keymaps, performance
 │   ├── ui.vim          colorscheme, statusline, startify, indentline
 │   ├── editing.vim     easymotion, yank highlight, search auto-clear
@@ -102,7 +102,7 @@ let g:ale_fix_on_save = 0
 let g:ale_python_black_options = '--line-length=100'
 ```
 
-## Plugin list (30)
+## Plugin list (29)
 
 | # | Plugin | Category |
 |---|--------|----------|
@@ -113,26 +113,25 @@ let g:ale_python_black_options = '--line-length=100'
 | 5 | vim-surround | editing |
 | 6 | vim-commentary | editing |
 | 7 | vim-repeat | editing |
-| 8 | vim-unimpaired | editing |
-| 9 | vim-sleuth | editing |
-| 10 | targets.vim | editing |
-| 11 | auto-pairs | editing |
-| 12 | vim-easymotion | editing |
-| 13 | ale | lint |
-| 14 | vim-lsp | lsp |
-| 15 | vim-lsp-settings | lsp |
-| 16 | asyncomplete.vim | lsp |
-| 17 | asyncomplete-lsp.vim | lsp |
-| 18 | vim-javascript | language |
-| 19 | yats.vim | language |
-| 20 | vim-markdown | language |
-| 21 | vim-go | language |
-| 22 | previm | writing |
-| 23 | goyo.vim | writing |
-| 24 | limelight.vim | writing |
-| 25 | undotree | ui |
-| 26 | vim-startify | ui |
-| 27 | vim-solarized8 | ui |
-| 28 | indentLine | ui (non-TTY) |
+| 8 | vim-sleuth | editing |
+| 9 | targets.vim | editing |
+| 10 | auto-pairs | editing |
+| 11 | vim-easymotion | editing |
+| 12 | ale | lint |
+| 13 | vim-lsp | lsp |
+| 14 | vim-lsp-settings | lsp |
+| 15 | asyncomplete.vim | lsp |
+| 16 | asyncomplete-lsp.vim | lsp |
+| 17 | vim-javascript | language |
+| 18 | yats.vim | language |
+| 19 | vim-markdown | language |
+| 20 | vim-go | language |
+| 21 | previm | writing |
+| 22 | goyo.vim | writing |
+| 23 | limelight.vim | writing |
+| 24 | undotree | ui |
+| 25 | vim-startify | ui |
+| 26 | vim-solarized8 | ui |
+| 27 | indentLine | ui (non-TTY) |
 | 29 | vim-obsession | session |
 | 30 | vim-tmux-navigator | session |
