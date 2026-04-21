@@ -1,149 +1,119 @@
 # Troubleshooting
 
----
-
-## Plugins not installed
+## Plugins not loading
 
 ```vim
 :PlugInstall
 :PlugUpdate
-:PlugStatus
 ```
 
----
-
-## Markdown LSP not starting
-
-Markdown LSP requires the `marksman` binary:
+If a plugin fails to clone, check your network and try again. For persistent failures:
 
 ```bash
-marksman --version    # check if installed
-
-# Install:
-brew install marksman                 # macOS
-sudo pacman -S marksman               # Arch
-./install.sh                          # all platforms (automatic)
+cd ~/.vim/plugged
+rm -rf <plugin-name>
+vim +PlugInstall
 ```
 
-Also verify `~/.vim/coc-settings.json` exists (this file configures marksman):
-
-```bash
-ls -la ~/.vim/coc-settings.json
-```
-
-If the repo is cloned to `~/.vim`, the file is already in place. If you cloned
-elsewhere, copy or symlink it:
-
-```bash
-ln -sf /path/to/chopsticks/coc-settings.json ~/.vim/coc-settings.json
-```
-
----
-
-## vim-lsp server not starting
+## LSP not starting
 
 ```vim
-:LspInstallServer    " install server for current filetype
-:LspStatus           " check server connection
+:LspInstallServer    " install for current filetype
+:LspStatus           " check what's running
 ```
 
----
-
-## pip3 not found (Ubuntu)
-
-`install.sh` bootstraps pip3 automatically if python3 is present. If it failed:
-
-```bash
-sudo apt install python3-pip
-# or:
-python3 -m ensurepip --upgrade
-```
-
----
-
-## staticcheck not found
-
-```bash
-go install honnef.co/go/tools/cmd/staticcheck@latest
-# Ensure GOPATH/bin is in PATH:
-export PATH="$PATH:$(go env GOPATH)/bin"
-```
-
----
-
-## golint errors
-
-`golint` was archived in 2023. chopsticks uses `staticcheck` instead. Remove
-any manual `golint` references from your `ale_linters` overrides.
-
----
-
-## Vim hangs on startup (Arch / vim-go)
-
-This was fixed in v1.0.0. Ensure you are on the latest version:
-
-```bash
-cd ~/.vim && git pull && vim +PlugUpdate +qall </dev/null
-```
-
-The fix: `g:go_gopls_enabled = 0` prevents vim-go from launching its own gopls
-(which conflicted with vim-lsp). `:GoUpdateBinaries` post-install hook removed.
-
----
+If a server installs but doesn't start, check the server's own dependencies. JS/TS servers need Node.js. Python's pylsp needs `pip install python-lsp-server`.
 
 ## Colors look wrong
 
-```bash
-export TERM=xterm-256color    # add to ~/.bashrc or ~/.zshrc
-```
-
-For true color:
+Your terminal needs true color support. Add to your shell rc:
 
 ```bash
 export COLORTERM=truecolor
 ```
 
----
-
-## ALE not finding linters
+If you're in tmux, also add:
 
 ```bash
-which flake8 black prettier eslint staticcheck   # confirm on PATH
+set -g default-terminal "tmux-256color"
+set -ga terminal-overrides ",*256col*:Tc"
 ```
 
-If using a virtualenv, activate it before launching Vim, or set:
+## Ctrl+s freezes the terminal
 
-```vim
-let g:ale_python_flake8_executable = '/path/to/venv/bin/flake8'
-```
-
----
-
-## Autocmds doubling after :source $MYVIMRC
-
-All autocmds in chopsticks are wrapped in named augroups with `autocmd!`. If you
-have custom autocmds outside augroups in a project `.vimrc`, wrap them:
-
-```vim
-augroup MyProjectConfig
-    autocmd!
-    autocmd FileType python setlocal textwidth=100
-augroup END
-```
-
----
-
-## FZF not finding files in git repo
-
-`Ctrl+p` uses `:GFiles` inside git repos (respects `.gitignore`). If files are
-missing, check:
+Classic terminal flow control. Add to `~/.bashrc` or `~/.zshrc`:
 
 ```bash
-git ls-files    # see what git tracks
+stty -ixon
 ```
 
-Use `:Files` (`,` then type `Files`) to search all files including untracked.
+fish users: this is already disabled by default.
 
----
+## ALE linters not found
 
-<- [[Configuration-Reference]] | [[Home]] ->
+ALE needs the linters on your PATH. Check:
+
+```bash
+which flake8 black prettier eslint staticcheck shellcheck
+```
+
+Install what's missing. The `install.sh` script offers to install common ones.
+
+## Markdown preview doesn't open
+
+Needs `open` (macOS) or `xdg-open` (Linux) working. Test:
+
+```bash
+open https://example.com      # macOS
+xdg-open https://example.com  # Linux
+```
+
+## Completion popup is slow or missing
+
+Check that asyncomplete is loaded:
+
+```vim
+:echo g:asyncomplete_auto_popup    " should be 1
+```
+
+And that a language server is running:
+
+```vim
+:LspStatus
+```
+
+## Everything is slow
+
+Large file? Files over 10MB auto-disable syntax and linting. For smaller files:
+
+```vim
+:syntax off    " nuclear option
+:ALEDisable    " just ALE
+```
+
+Check `updatetime` (should be 300):
+
+```vim
+:echo &updatetime
+```
+
+## TTY mode kicks in when it shouldn't
+
+Check what Vim sees:
+
+```vim
+:echo $TERM
+:echo &term
+:echo g:is_tty
+```
+
+If `g:is_tty` is 1 but you have a real terminal, your `$TERM` is probably set to `screen` or similar. Fix it in your shell rc or tmux config.
+
+## Want to reset everything
+
+```bash
+rm -rf ~/.vim/plugged ~/.vim/.undo
+vim +PlugInstall +qa
+```
+
+This reinstalls all plugins and clears undo history. Your config is untouched.
