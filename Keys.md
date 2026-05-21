@@ -1,108 +1,125 @@
 # Keys
 
-Leader: `,` (comma). Press `,?` inside vim for the built-in cheat sheet.
+Default layout: `space`. Leader is `SPC`, localleader is `,`.
 
-## Files
+This layout is designed for QWERTY keyboards where CapsLock is mapped to
+tap-Esc / hold-Ctrl. Vim keeps native `<C-w>` windows and standard LSP motions.
+
+## Fast path
 
 | Key | Action |
-|-----|--------|
-| `Ctrl+p` | fuzzy find file (git-aware) |
-| `,e` / `,E` | file browser / vertical split (netrw) |
-| `,b` | search open buffers |
-| `,rg` | ripgrep project |
-| `,rG` | ripgrep word under cursor |
-| `,fh` | recent files |
-| `,fl` / `,fL` | lines in buffer / all buffers |
-| `,fc` | commands |
-| `,fm` | marks |
-| `,f/` / `,f:` | search / command history |
-| `,,` | switch to last file |
-| `,h` / `,l` | prev / next buffer |
-| `,bd` | close buffer (keep layout) |
+| --- | ------ |
+| `SPC ?` | active cheat sheet |
+| `SPC SPC` | fuzzy find files |
+| `SPC /` | ripgrep project |
+| `SPC ,` | buffers |
+| `SPC Tab` | alternate buffer |
+| `SPC e` / `SPC E` | file browser at cwd / file directory |
+| `SPC w` / `SPC W` | save / save all |
+| `SPC qq` / `SPC qx` | quit / save and quit |
 
 ## Code
 
 | Key | Action |
-|-----|--------|
+| --- | ------ |
 | `gd` | definition |
-| `gy` | type definition |
-| `gi` | implementation |
 | `gr` | references |
+| `gI` | implementation |
+| `gy` | type definition |
 | `K` | hover docs |
-| `[g` / `]g` | prev / next LSP diagnostic |
-| `[e` / `]e` | prev / next ALE error |
-| `,rn` | rename |
-| `,ca` | code action |
-| `,f` | format (buffer or visual selection) |
-| `,o` | file outline |
-| `,ws` | workspace symbols |
-| `,cr` | run current file |
-| `Tab` / `S-Tab` | cycle completions |
-| `Enter` | confirm completion |
+| `[d` / `]d` | LSP diagnostics |
+| `[e` / `]e` | ALE errors |
+| `SPC ca` | code action |
+| `SPC cr` | rename |
+| `SPC cf` | format buffer or visual selection |
+| `SPC ci` | LSP status |
+| `SPC co` | document symbols |
+| `SPC cS` | workspace symbols |
+| `SPC rr` | run current file |
+
+## Find and search
+
+| Key | Action |
+| --- | ------ |
+| `SPC ff` | files |
+| `SPC fb` | buffers |
+| `SPC fg` | git files |
+| `SPC fr` | recent files |
+| `SPC fl` / `SPC fL` | buffer lines / all lines |
+| `SPC sg` | grep project |
+| `SPC sw` | grep word under cursor |
+| `SPC s/` / `SPC s:` | search history / command history |
+| `SPC sc` | commands |
+| `SPC sm` | marks |
+| `SPC st` | tags |
 
 ## Edit
 
 | Key | Action |
-|-----|--------|
-| `s` + 2 chars | EasyMotion jump |
-| `gc` / `gcc` | toggle comment (visual / line) |
-| `cs"'` | change surrounding `"` → `'` |
-| `ds(` | delete surrounding parens |
+| --- | ------ |
+| `s` + 2 chars | EasyMotion visible jump |
+| `SPC S` + 2 chars | same jump, discoverable fallback |
+| `cl` | native `s` substitute replacement |
+| `cc` | native `S` substitute replacement |
+| `gc` / `gcc` | comment visual selection / line |
+| `cs"'` | change surrounding double quote to single quote |
 | `Alt+j` / `Alt+k` | move line down / up |
-| `Y` | yank to end of line |
-| `,y` / `,Y` | yank to system clipboard |
-| `,F` | re-indent entire file |
-| `,W` | strip trailing whitespace |
-| `,*` | search/replace word under cursor |
-| `//` | search visual selection |
-| `gV` | reselect last paste |
-| `,u` | undo tree |
+| `SPC U` | undo tree |
+| `SPC y` / `SPC p` | system clipboard in visual mode |
+| `SPC =` | re-indent visual selection |
+| `SPC cW` | strip trailing whitespace |
+| `SPC sr` | replace selected word |
+| `[<Space>` / `]<Space>` | insert blank line above / below |
 
 ## Git
 
 | Key | Action |
-|-----|--------|
-| `,gs` | status (`s` to stage, `cc` to commit) |
-| `,gd` | diff |
-| `,gb` | blame |
-| `,gc` | commit |
-| `,gp` | push |
-| `,gl` | pull |
-| `]x` / `[x` | next / prev conflict marker |
+| --- | ------ |
+| `SPC gs` | status |
+| `SPC gd` | diff |
+| `SPC gb` | blame |
+| `SPC gc` | commit |
+| `SPC gl` | log graph |
+| `SPC gC` / `SPC gB` | commits / buffer commits |
+| `]x` / `[x` | next / previous conflict marker |
 
-## Windows
+Push and pull are intentionally not mapped. Use `:Git push` and `:Git pull`.
 
-| Key | Action |
-|-----|--------|
-| `Ctrl+h/j/k/l` | navigate splits (+ tmux panes) |
-| `,z` | maximize / restore window |
-| `,= / ,- / ,+ / ,_` | resize height / width |
-| `,tv` / `,th` | terminal vertical / horizontal |
-| `Esc Esc` | exit terminal mode |
-| `]q` / `[q` | next / prev quickfix |
-
-## Writing
+## Windows, buffers, quickfix
 
 | Key | Action |
-|-----|--------|
-| `,mp` | markdown preview in browser |
-| `,mt` | table of contents |
-| `,zen` | zen mode (Goyo + Limelight) |
-| `zr` / `zm` | unfold / fold headings |
+| --- | ------ |
+| `<C-w>h/j/k/l` | navigate splits |
+| `SPC z` | maximize / restore split |
+| `SPC bp` / `SPC bn` | previous / next buffer |
+| `SPC bd` | close buffer while keeping layout |
+| `SPC bo` | close other buffers |
+| `SPC tt` / `SPC th` | terminal / horizontal terminal |
+| `]q` / `[q` | next / previous quickfix item |
+| `SPC xq` / `SPC xQ` | open / close quickfix |
+| `SPC xl` / `SPC xL` | open / close location list |
 
-## Misc
+## Markdown and toggles
 
 | Key | Action |
-|-----|--------|
-| `jk` | exit insert mode |
-| `Ctrl+s` | save (any mode) |
-| `:w!!` | sudo save |
-| `,w` / `,x` / `,q` | save / save+quit / quit |
-| `,ev` / `,sv` | edit / reload vimrc |
-| `,so` | source current vim file |
-| `,cp` / `,cf` | copy path / filename to clipboard |
-| `,ms` | scratch markdown buffer |
-| `,cd` | cd to current file's dir |
-| `,ss` | toggle spell check |
-| `Space` | toggle fold |
-| `F2` paste / `F3` line# / `F4` relnum / `F6` listchars |
+| --- | ------ |
+| `,mp` | Markdown preview in browser |
+| `,mt` | Markdown table of contents |
+| `F2` | paste mode |
+| `F3` | line numbers |
+| `F4` | relative numbers |
+| `F6` | invisible characters |
+| `SPC us` | spell check |
+| `SPC uf` | ALE format-on-save |
+
+## Classic layout
+
+Set this in local config:
+
+```vim
+let g:chopsticks_keymap_style = 'classic'
+```
+
+Classic keeps comma leader bindings such as `,ff`, `,rg`, `,b`, `,dd`, `,dk`,
+`,rn`, `,ca`, `,f`, `,cr`, `,gs`, `,gd`, `,gb`, `,gL`, `,u`, `,w`, `,x`, and
+`,?`. It also keeps native Normal-mode `s`.

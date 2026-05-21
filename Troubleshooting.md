@@ -1,119 +1,123 @@
 # Troubleshooting
 
-## Plugins not loading
+## I do not know the keys
+
+Inside Vim:
+
+```vim
+SPC ?
+:ChopsticksTutor
+```
+
+The cheat sheet follows the active profile and keymap style.
+
+## I want the old comma layout
+
+Add this to `${XDG_CONFIG_HOME:-~/.config}/chopsticks.vim`:
+
+```vim
+let g:chopsticks_keymap_style = 'classic'
+```
+
+## Plugins are missing
 
 ```vim
 :PlugInstall
 :PlugUpdate
 ```
 
-If a plugin fails to clone, check your network and try again. For persistent failures:
+If a plugin directory is corrupt:
 
 ```bash
-cd ~/.vim/plugged
-rm -rf <plugin-name>
+rm -rf ~/.vim/plugged/<plugin-name>
 vim +PlugInstall
 ```
 
-## LSP not starting
+## LSP is not starting
+
+Open a source file and run:
 
 ```vim
-:LspInstallServer    " install for current filetype
-:LspStatus           " check what's running
+:LspInstallServer
+:LspStatus
+:ChopsticksStatus
 ```
 
-If a server installs but doesn't start, check the server's own dependencies. JS/TS servers need Node.js. Python's pylsp needs `pip install python-lsp-server`.
+Some language servers need external runtimes. JS/TS, HTML, CSS, JSON, YAML, and
+Shell servers are usually npm packages. Python, Go, Rust, C/C++, Markdown, and
+SQL can avoid Node.js.
 
-## Colors look wrong
+## Formatting is too noisy
 
-Your terminal needs true color support. Add to your shell rc:
+Disable ALE format-on-save globally:
 
-```bash
-export COLORTERM=truecolor
+```vim
+let g:ale_fix_on_save = 0
 ```
 
-If you're in tmux, also add:
+Or toggle it in the Space layout:
 
-```bash
-set -g default-terminal "tmux-256color"
-set -ga terminal-overrides ",*256col*:Tc"
+```vim
+SPC uf
 ```
+
+Markdown is quiet by default. Enable heavier Markdown tooling only when needed:
+
+```vim
+let g:chopsticks_markdown_lint = 1
+let g:chopsticks_markdown_format_on_save = 1
+let g:chopsticks_markdown_lsp = 1
+let g:chopsticks_markdown_spell = 1
+let g:chopsticks_markdown_conceal = 1
+```
+
+## macOS system Vim reports diff option errors
+
+Upgrade to the latest release. v3 appends optional `diffopt` enhancements
+defensively, so macOS `/usr/bin/vim` builds that reject individual diff options
+still start cleanly.
 
 ## Ctrl+s freezes the terminal
 
-Classic terminal flow control. Add to `~/.bashrc` or `~/.zshrc`:
+`Ctrl+s` is optional and disabled by default. If you enable it and your terminal
+freezes, add this to your shell rc:
 
 ```bash
 stty -ixon
 ```
 
-fish users: this is already disabled by default.
+## Installer cannot use sudo on Linux
 
-## ALE linters not found
-
-ALE needs the linters on your PATH. Check:
-
-```bash
-which flake8 black prettier eslint staticcheck shellcheck
-```
-
-Install what's missing. The `install.sh` script offers to install common ones.
-
-## Markdown preview doesn't open
-
-Needs `open` (macOS) or `xdg-open` (Linux) working. Test:
+In non-interactive mode, system package installation is skipped if sudo needs a
+password. Already-installed tools are still detected. Missing tools can be
+installed manually, then rerun:
 
 ```bash
-open https://example.com      # macOS
-xdg-open https://example.com  # Linux
-```
-
-## Completion popup is slow or missing
-
-Check that asyncomplete is loaded:
-
-```vim
-:echo g:asyncomplete_auto_popup    " should be 1
-```
-
-And that a language server is running:
-
-```vim
-:LspStatus
+cd ~/.vim
+./install.sh --profile=engineer
 ```
 
 ## Everything is slow
 
-Large file? Files over 10MB auto-disable syntax and linting. For smaller files:
+Run:
 
 ```vim
-:syntax off    " nuclear option
-:ALEDisable    " just ALE
+:ChopsticksStatus
 ```
 
-Check `updatetime` (should be 300):
+Large files disable expensive features automatically. For manual debugging:
 
 ```vim
-:echo &updatetime
+:syntax off
+:ALEDisable
 ```
 
-## TTY mode kicks in when it shouldn't
-
-Check what Vim sees:
-
-```vim
-:echo $TERM
-:echo &term
-:echo g:is_tty
-```
-
-If `g:is_tty` is 1 but you have a real terminal, your `$TERM` is probably set to `screen` or similar. Fix it in your shell rc or tmux config.
-
-## Want to reset everything
+## Reset plugins
 
 ```bash
-rm -rf ~/.vim/plugged ~/.vim/.undo
+rm -rf ~/.vim/plugged
 vim +PlugInstall +qa
 ```
 
-This reinstalls all plugins and clears undo history. Your config is untouched.
+Your local config in `${XDG_CONFIG_HOME:-~/.config}/chopsticks.vim` is not
+removed by this.

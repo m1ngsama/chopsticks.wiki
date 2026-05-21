@@ -1,25 +1,45 @@
 # LSP
 
-chopsticks uses [vim-lsp](https://github.com/prabirshrestha/vim-lsp) — pure VimScript, no Node.js runtime. Language servers are managed by [vim-lsp-settings](https://github.com/mattn/vim-lsp-settings).
+chopsticks uses `vim-lsp`, `vim-lsp-settings`, `asyncomplete.vim`, and
+`asyncomplete-lsp.vim`. The core LSP engine is pure VimScript and does not
+require Node.js.
 
 ## Install a server
 
-Open a file of the target language, then:
+Open a file of the target language:
 
 ```vim
 :LspInstallServer
-```
-
-It auto-detects the filetype and installs the right server. Check status:
-
-```vim
 :LspStatus
+:ChopsticksStatus
 ```
 
-## Configured servers
+Language servers are installed on demand by `vim-lsp-settings`.
 
-| Language | Server | Needs Node.js? |
-|----------|--------|:--------------:|
+## Default Space keys
+
+| Key | Action |
+| --- | ------ |
+| `gd` | definition |
+| `gr` | references |
+| `gI` | implementation |
+| `gy` | type definition |
+| `K` | hover docs |
+| `[d` / `]d` | previous / next LSP diagnostic |
+| `SPC ca` | code action |
+| `SPC cr` | rename |
+| `SPC cf` | format |
+| `SPC ci` | LSP status |
+| `SPC co` | document symbols |
+| `SPC cS` | workspace symbols |
+
+Classic layout keeps the legacy comma LSP maps: `,dd`, `,dt`, `,di`, `,dr`,
+`,dk`, `,dp`, `,dn`, `,rn`, `,ca`, `,f`, `,o`, and `,ws`.
+
+## Servers
+
+| Language | Server | Node needed |
+| -------- | ------ | ----------- |
 | Python | pylsp | no |
 | Go | gopls | no |
 | Rust | rust-analyzer | no |
@@ -33,55 +53,31 @@ It auto-detects the filetype and installs the right server. Check status:
 | Markdown | marksman | no |
 | SQL | sqls | no |
 
-The LSP engine itself (vim-lsp) needs zero Node.js. Some *language servers* are npm packages — those are the ones marked "yes" above.
-
 ## Completion
 
-[asyncomplete.vim](https://github.com/prabirshrestha/asyncomplete.vim) provides the popup. Config:
-
-- `Tab` / `Shift+Tab` — cycle items
-- `Enter` — confirm selection
-- Popup appears automatically (50ms delay)
-- Max 15 items visible
-
-## Diagnostics
-
-vim-lsp and ALE coexist without overlap (`g:ale_disable_lsp = 1`).
-
-| Source | Signs | Navigation |
-|--------|-------|-----------|
-| vim-lsp | `X` error, `!` warning, `i` info, `>` hint | `[g` / `]g` |
-| ALE | `X` error, `!` warning | `[e` / `]e` |
-
-ALE handles linting + format-on-save. vim-lsp handles everything else (completion, go-to-def, hover, rename, code actions).
-
-## ALE fixers
-
-| Language | Linters | Fixers |
-|----------|---------|--------|
-| Python | flake8, pylint | black, isort |
-| JS / TS | eslint | prettier, eslint |
-| Go | staticcheck | goimports |
-| Rust | cargo | rustfmt |
-| C | cc | clang-format |
-| Shell | shellcheck | — |
-| CSS / SCSS | stylelint | prettier |
-| Markdown | markdownlint | prettier |
-| YAML | yamllint | prettier |
-| SQL | sqlfluff | sqlfluff |
-| Dockerfile | hadolint | — |
-
-Format-on-save is on by default. Disable per-project:
+Completion is automatic. Optional insert-mode completion keymaps can be enabled:
 
 ```vim
-" .vimrc in project root
-let g:ale_fix_on_save = 0
+let g:chopsticks_enable_completion_keymaps = 1
 ```
 
-## TTY mode
+Then:
 
-Over SSH or in a console, diagnostics degrade gracefully:
-- Virtual text disabled
-- Document highlights disabled
-- Signs still work
-- Echo-on-cursor still works
+- `Tab` / `Shift-Tab`: cycle items
+- `Enter`: confirm selection
+
+## ALE and LSP
+
+ALE handles linting and formatting. vim-lsp handles definitions, references,
+hover, rename, actions, symbols, and completion. `g:ale_disable_lsp = 1`
+prevents duplicate diagnostics.
+
+Space diagnostics:
+
+- LSP: `[d` / `]d`
+- ALE: `[e` / `]e`
+- ALE detail: `SPC xd`
+- Format-on-save toggle: `SPC uf`
+
+Markdown is intentionally quiet by default. Marksman, markdownlint, spell,
+conceal, and realtime preview are opt-in through profile or local config.

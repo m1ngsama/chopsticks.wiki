@@ -2,136 +2,104 @@
 
 ## Layout
 
-```
+```text
 ~/.vim/
-├── .vimrc              thin loader — sources modules in order
+├── .vimrc              thin loader
 ├── modules/
-│   ├── env.vim         g:is_tty, g:has_true_color
-│   ├── plugins.vim     vim-plug bootstrap + 29 declarations
-│   ├── core.vim        settings, leader, keymaps, performance
-│   ├── ui.vim          colorscheme, statusline, startify, indentline
-│   ├── editing.vim     easymotion, yank highlight, search auto-clear
-│   ├── navigation.vim  fzf, netrw, window management, terminal
-│   ├── lsp.vim         vim-lsp, asyncomplete, buffer keymaps
-│   ├── lint.vim        ale linters, fixers, format-on-save
-│   ├── git.vim         fugitive, gitgutter, conflict markers
-│   ├── writing.vim     markdown, previm, goyo + limelight
-│   ├── languages.vim   vim-go, per-filetype autocmds
-│   └── tools.vim       cheat sheet, run file, helpers, tutorial
-├── tutor/
-│   └── chopsticks.tutor
-├── plugged/            plugin installations (git-ignored)
+│   ├── env.vim         profiles, feature flags, TTY detection
+│   ├── plugins.vim     vim-plug declarations
+│   ├── core.vim        settings, leader, base keymaps
+│   ├── ui.vim          colorscheme, statusline, startify
+│   ├── editing.vim     easymotion, undo tree, yank highlight
+│   ├── navigation.vim  FZF, netrw, windows, terminals
+│   ├── lsp.vim         vim-lsp and asyncomplete
+│   ├── lint.vim        ALE linting and formatting
+│   ├── git.vim         fugitive, gitgutter, conflict navigation
+│   ├── languages.vim   markdown and filetype defaults
+│   ├── buffers.vim     buffer commands
+│   ├── utilities.vim   reindent, trim, clipboard, vimrc helpers
+│   ├── files.vim       auto mkdir, large-file protection
+│   ├── runner.vim      run current file
+│   ├── quickfix.vim    quickfix and location-list helpers
+│   ├── status.vim      :ChopsticksStatus
+│   ├── cheatsheet.vim  SPC ? and :ChopsticksCheatSheet
+│   ├── tutor.vim       :ChopsticksTutor
+│   └── tools.vim       compatibility placeholder
 ├── install.sh
-└── get.sh
+├── get.sh
+└── scripts/
+    ├── test.sh
+    ├── test-common.sh
+    ├── test-quick.sh
+    └── test-vim.sh
 ```
 
-## Load order matters
+## Load order
+
+`env` and `plugins` must load first. After that, modules are intentionally
+small and mostly independent.
 
 ```vim
-call s:load('env')         " must be first — sets g:is_tty, g:has_true_color
-call s:load('plugins')     " must be second — plug#begin/end
-call s:load('core')        " settings before plugin config
-call s:load('ui')          " colorscheme after plugins loaded
-" ... remaining modules in any order
+call s:load('env')
+call s:load('plugins')
+call s:load('core')
+call s:load('ui')
+call s:load('editing')
+call s:load('navigation')
+call s:load('lsp')
+call s:load('lint')
+call s:load('git')
+call s:load('languages')
+call s:load('buffers')
+call s:load('utilities')
+call s:load('files')
+call s:load('runner')
+call s:load('quickfix')
+call s:load('status')
+call s:load('cheatsheet')
+call s:load('tutor')
+call s:load('tools')
 ```
 
-`env` and `plugins` must load first. After that, order is flexible.
+## Profiles and keymap gates
 
-## How the loader works
+`modules/env.vim` normalizes:
 
 ```vim
-let g:chopsticks_dir = fnamemodify(resolve(expand('<sfile>')), ':h')
-
-function! s:load(mod) abort
-    execute 'source ' . g:chopsticks_dir . '/modules/' . a:mod . '.vim'
-endfunction
+g:chopsticks_profile       " minimal, engineer, full
+g:chopsticks_keymap_style  " space, classic
+g:chopsticks_space_keymaps " derived boolean
 ```
 
-`g:chopsticks_dir` resolves symlinks, so it works whether vim loads `~/.vimrc` directly or through a symlink chain.
+Modules branch on `g:chopsticks_space_keymaps` only where the public keymap
+surface differs. Runtime behavior should stay shared wherever possible.
 
-## Disable a module
+## Local extension
 
-Comment one line in `.vimrc`:
+Project updates leave `${XDG_CONFIG_HOME:-~/.config}/chopsticks.vim` alone.
+Put personal choices there instead of editing managed files.
 
-```vim
-" call s:load('git')      " I don't use fugitive
-```
-
-## Add your own module
+For local experiments, add a new module and load it from `.vimrc`:
 
 ```vim
 " modules/mine.vim
 nnoremap <leader>xx :echo "hello"<CR>
-```
 
-```vim
-" .vimrc — add at the end
+" .vimrc
 call s:load('mine')
 ```
 
-## Key globals
+## Test surface
 
-| Variable | Set in | Used by |
-|----------|--------|---------|
-| `g:is_tty` | env.vim | everywhere — controls TTY degradation |
-| `g:has_true_color` | env.vim | ui.vim — termguicolors |
-| `g:chopsticks_dir` | .vimrc | tools.vim — tutorial path |
+Run:
 
-## TTY detection
-
-```vim
-let g:is_tty = empty($TERM) || $TERM ==# 'dumb' || $TERM =~# 'linux'
-           \ || $TERM =~# 'screen' || &term =~# 'builtin'
+```bash
+scripts/test.sh quick
+scripts/test.sh vim
+git diff --check
 ```
 
-When `g:is_tty` is true:
-- No termguicolors, no cursorline
-- FZF preview windows disabled
-- IndentLine plugin not loaded
-- Simpler statusline (no color functions)
-- Syntax column limit reduced (120 vs 200)
-- Large files get syntax disabled at 500KB instead of 10MB
-
-## Per-project config
-
-Vim's `exrc` is enabled. Drop a `.vimrc` in your project root:
-
-```vim
-set shiftwidth=2
-let g:ale_fix_on_save = 0
-let g:ale_python_black_options = '--line-length=100'
-```
-
-## Plugin list (29)
-
-| # | Plugin | Category |
-|---|--------|----------|
-| 1 | fzf | navigation |
-| 2 | fzf.vim | navigation |
-| 3 | vim-fugitive | git |
-| 4 | vim-gitgutter | git |
-| 5 | vim-surround | editing |
-| 6 | vim-commentary | editing |
-| 7 | vim-repeat | editing |
-| 8 | vim-sleuth | editing |
-| 9 | targets.vim | editing |
-| 10 | auto-pairs | editing |
-| 11 | vim-easymotion | editing |
-| 12 | ale | lint |
-| 13 | vim-lsp | lsp |
-| 14 | vim-lsp-settings | lsp |
-| 15 | asyncomplete.vim | lsp |
-| 16 | asyncomplete-lsp.vim | lsp |
-| 17 | vim-javascript | language |
-| 18 | yats.vim | language |
-| 19 | vim-markdown | language |
-| 20 | vim-go | language |
-| 21 | previm | writing |
-| 22 | goyo.vim | writing |
-| 23 | limelight.vim | writing |
-| 24 | undotree | ui |
-| 25 | vim-startify | ui |
-| 26 | vim-solarized8 | ui |
-| 27 | indentLine | ui (non-TTY) |
-| 29 | vim-obsession | session |
-| 30 | vim-tmux-navigator | session |
+`quick` covers shell syntax, shellcheck, markdownlint, installer profile modes,
+and bootstrap dry-run safety. `vim` covers plugin registration, profile gates,
+Space defaults, classic compatibility, cheat sheet, tutor, LSP maps, runner,
+large-file protection, macOS system Vim compatibility, and startup budget.
