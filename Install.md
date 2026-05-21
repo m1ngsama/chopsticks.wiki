@@ -6,31 +6,69 @@
 curl -fsSL https://raw.githubusercontent.com/m1ngsama/chopsticks/main/get.sh | bash
 ```
 
-Non-interactive (CI, scripts):
+Choose a profile non-interactively:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/m1ngsama/chopsticks/main/get.sh | bash -s -- --yes
+curl -fsSL https://raw.githubusercontent.com/m1ngsama/chopsticks/main/get.sh | bash -s -- --profile=minimal
+curl -fsSL https://raw.githubusercontent.com/m1ngsama/chopsticks/main/get.sh | bash -s -- --profile=engineer
+curl -fsSL https://raw.githubusercontent.com/m1ngsama/chopsticks/main/get.sh | bash -s -- --profile=full
+```
+
+Preview without changing files:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/m1ngsama/chopsticks/main/get.sh | bash -s -- --dry-run --profile=full
 ```
 
 ## Manual
 
 ```bash
 git clone https://github.com/m1ngsama/chopsticks.git ~/.vim
-cd ~/.vim && ./install.sh
+cd ~/.vim && ./install.sh --profile=engineer
+```
+
+Use `CHOPSTICKS_DEST=/absolute/path` before running `get.sh` to install
+somewhere other than `~/.vim`.
+
+## Profiles
+
+Default profile: `engineer`.
+
+| Profile | Use when |
+|---------|----------|
+| `minimal` | you want core navigation, editing, git, and Markdown with fewer plugins |
+| `engineer` | default project-work setup: LSP, ALE, syntax extras |
+| `full` | engineer plus heavier Markdown feedback |
+
+Local choices live in `${XDG_CONFIG_HOME:-~/.config}/chopsticks.vim`:
+
+```vim
+let g:chopsticks_profile = 'engineer'
+" let g:chopsticks_profile = 'minimal'
+" let g:chopsticks_profile = 'full'
+let g:chopsticks_keymap_style = 'space'
+" let g:chopsticks_keymap_style = 'classic'
+```
+
+Switch profile later without reinstalling tools:
+
+```bash
+cd ~/.vim && ./install.sh --configure-only --profile=minimal
 ```
 
 ## What the installer does
 
-1. Clones repo to `~/.vim`
-2. Symlinks `~/.vim/.vimrc` → `~/.vimrc`
-3. Installs vim-plug + all plugins
-4. Offers to install system tools: `ripgrep`, `fzf`, `ctags`, `shellcheck`, `marksman`
-5. Offers language formatters/linters: `black`, `isort`, `prettier`, `eslint`, `staticcheck`
+1. Clones or updates the repo
+2. Symlinks the managed `.vimrc`
+3. Writes the local profile config
+4. Installs vim-plug and Vim plugins
+5. Offers common system tools: `ripgrep`, `fzf`, `ctags`, `shellcheck`,
+   `marksman`, linters, and formatters
 
 ## Platforms
 
 | OS | Package manager |
-|----|----------------|
+|----|-----------------|
 | macOS | Homebrew |
 | Debian / Ubuntu | apt |
 | Arch | pacman |
@@ -38,12 +76,22 @@ cd ~/.vim && ./install.sh
 
 ## Requirements
 
-- Vim 8.0+ (8.2+ recommended for popup windows)
+- Vim 8.1+
 - git, curl
-- No Node.js required for the core config or LSP engine
+- No Node.js required for the core runtime or Vim LSP engine
+
+Some language servers and formatters are npm packages, so JS/TS workflows still
+need Node.js.
 
 ## First launch
 
-Open vim. Plugins install automatically (30-60 seconds). Restart vim when done.
+Open Vim. Plugins install automatically on first launch. Wait 30-60 seconds,
+then restart Vim.
 
-Run `:ChopsticksLearn` for the interactive tutorial, or `,?` for the cheat sheet.
+Start with:
+
+```vim
+:ChopsticksTutor
+SPC ?
+:ChopsticksStatus
+```

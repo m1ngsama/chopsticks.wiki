@@ -1,5 +1,16 @@
 # Troubleshooting
 
+## Start inside Vim
+
+```vim
+SPC ?
+:ChopsticksTutor
+:ChopsticksStatus
+```
+
+`SPC ?` shows the active keymap. `:ChopsticksStatus` shows missing tools, LSP
+servers, linters, and formatters.
+
 ## Plugins not loading
 
 ```vim
@@ -7,7 +18,8 @@
 :PlugUpdate
 ```
 
-If a plugin fails to clone, check your network and try again. For persistent failures:
+If a plugin fails to clone, check the network and retry. For a persistent bad
+clone:
 
 ```bash
 cd ~/.vim/plugged
@@ -18,102 +30,87 @@ vim +PlugInstall
 ## LSP not starting
 
 ```vim
-:LspInstallServer    " install for current filetype
-:LspStatus           " check what's running
+:LspInstallServer
+:LspStatus
+:ChopsticksStatus
 ```
 
-If a server installs but doesn't start, check the server's own dependencies. JS/TS servers need Node.js. Python's pylsp needs `pip install python-lsp-server`.
+Open a file of that language before running `:LspInstallServer`.
 
 ## Colors look wrong
 
-Your terminal needs true color support. Add to your shell rc:
+Your terminal needs true color support:
 
 ```bash
 export COLORTERM=truecolor
 ```
 
-If you're in tmux, also add:
+In tmux:
 
 ```bash
 set -g default-terminal "tmux-256color"
 set -ga terminal-overrides ",*256col*:Tc"
 ```
 
-## Ctrl+s freezes the terminal
+## Optional Ctrl-S freezes the terminal
 
-Classic terminal flow control. Add to `~/.bashrc` or `~/.zshrc`:
+Classic terminal flow control. Add this to your shell rc:
 
 ```bash
 stty -ixon
 ```
 
-fish users: this is already disabled by default.
-
-## ALE linters not found
-
-ALE needs the linters on your PATH. Check:
-
-```bash
-which flake8 black prettier eslint staticcheck shellcheck
-```
-
-Install what's missing. The `install.sh` script offers to install common ones.
-
-## Markdown preview doesn't open
-
-Needs `open` (macOS) or `xdg-open` (Linux) working. Test:
-
-```bash
-open https://example.com      # macOS
-xdg-open https://example.com  # Linux
-```
-
-## Completion popup is slow or missing
-
-Check that asyncomplete is loaded:
+`Ctrl-S` save is opt-in:
 
 ```vim
-:echo g:asyncomplete_auto_popup    " should be 1
+let g:chopsticks_enable_ctrl_s_save = 1
 ```
 
-And that a language server is running:
+## Markdown is too quiet
+
+Markdown intentionally opens without spell noise, conceal, realtime lint, or
+Marksman LSP by default. Opt into heavier Markdown feedback:
 
 ```vim
-:LspStatus
+let g:chopsticks_markdown_lint = 1
+let g:chopsticks_markdown_format_on_save = 1
+let g:chopsticks_markdown_lsp = 1
+let g:chopsticks_markdown_spell = 1
+let g:chopsticks_markdown_conceal = 1
 ```
 
 ## Everything is slow
 
-Large file? Files over 10MB auto-disable syntax and linting. For smaller files:
+Large files automatically disable expensive features. Check:
 
 ```vim
-:syntax off    " nuclear option
-:ALEDisable    " just ALE
+:ChopsticksStatus
+:syntax off
+:ALEDisable
 ```
 
-Check `updatetime` (should be 300):
+## Wrong keymap style
+
+Default is Space leader:
 
 ```vim
-:echo &updatetime
+let g:chopsticks_keymap_style = 'space'
 ```
 
-## TTY mode kicks in when it shouldn't
-
-Check what Vim sees:
+Legacy comma layout:
 
 ```vim
-:echo $TERM
-:echo &term
-:echo g:is_tty
+let g:chopsticks_keymap_style = 'classic'
 ```
 
-If `g:is_tty` is 1 but you have a real terminal, your `$TERM` is probably set to `screen` or similar. Fix it in your shell rc or tmux config.
+Put this in `${XDG_CONFIG_HOME:-~/.config}/chopsticks.vim`, then restart Vim or
+run `SPC fV` to reload.
 
-## Want to reset everything
+## Reset plugins
 
 ```bash
 rm -rf ~/.vim/plugged ~/.vim/.undo
 vim +PlugInstall +qa
 ```
 
-This reinstalls all plugins and clears undo history. Your config is untouched.
+Your local `${XDG_CONFIG_HOME:-~/.config}/chopsticks.vim` is not removed.
