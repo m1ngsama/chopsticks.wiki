@@ -66,7 +66,7 @@ profile and hides disabled features.
 | `SPC y` / `SPC p` | system clipboard yank / paste |
 | `SPC sr` | replace selected word |
 | `SPC =` | re-indent visual selection |
-| `SPC cW` | strip trailing whitespace in visual selection |
+| `SPC cW` | strip trailing whitespace; visual mode limits it to the selection |
 | `[<Space>` / `]<Space>` | insert blank line above / below |
 
 ### Git
